@@ -1,0 +1,112 @@
+<?xml version="1.0"?>
+<robot name="x3_uav_description" xmlns:xacro="http://ros.org/wiki/xacro">
+
+  <!-- ====================== ARGUMENTS ====================== -->
+  <xacro:arg name="prefix" default=""/>
+  <xacro:arg name="use_ignition" default="false"/>
+  <xacro:arg name="use_plugin" default="false"/>
+
+  <xacro:property name="prefix" value="$(arg prefix)"/>
+  <xacro:property name="use_ignition" value="$(arg use_ignition)"/>
+  <xacro:property name="use_plugin" value="$(arg use_plugin)"/>
+
+  <xacro:property name="frame_prefix" value="${prefix + '/' if prefix else ''}"/>
+
+  <!-- ====================== MATERIALS ====================== -->
+  <material name="blue">
+    <color rgba="0 0 1 1"/>
+  </material>
+  <material name="red">
+    <color rgba="1 0 0 1"/>
+  </material>
+
+<!-- ====================== DUMMY BASE FOOTPRINT LINK (THIS FIXES TF TREE) ====================== -->
+  <link name="${frame_prefix}base_footprint"/>
+  <joint name="${frame_prefix}base_footprint_to_base" type="fixed">
+    <parent link="${frame_prefix}base_footprint"/>
+    <child  link="${frame_prefix}base_link"/>
+    <origin xyz="0 0 0.053302" rpy="0 0 0"/>
+  </joint>
+
+  <!-- ====================== BASE LINK ====================== -->
+  <link name="${frame_prefix}base_link">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <mass value="1.5"/>
+      <inertia ixx="0.0347563" ixy="0" ixz="0"
+               iyy="0.07"      iyz="0"
+               izz="0.0977"/>
+    </inertial>
+
+    <collision name="base_link_inertia_collision">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.47 0.47 0.11"/>
+      </geometry>
+    </collision>
+
+    <visual name="base_link_inertia_visual">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://x3_uav_description/meshes/x3.dae" scale="1 1 1"/>
+      </geometry>
+    </visual>
+  </link>
+
+  <!-- ====================== ROTOR MACRO ====================== -->
+  <xacro:macro name="rotor" params="num x y color direction">
+    <link name="${frame_prefix}rotor_${num}">
+      <inertial>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <mass value="0.005"/>
+        <inertia ixx="9.75e-07" ixy="0" ixz="0"
+                 iyy="4.17041e-05" iyz="0"
+                 izz="4.26041e-05"/>
+      </inertial>
+
+      <collision name="rotor_${num}_collision">
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <geometry>
+          <cylinder radius="0.1" length="0.005"/>
+        </geometry>
+      </collision>
+
+      <visual name="rotor_${num}_visual">
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <geometry>
+          <mesh filename="package://x3_uav_description/meshes/propeller_${direction}.dae" scale="0.1 0.1 0.1"/>
+        </geometry>
+        <material name="${color}"/>
+      </visual>
+    </link>
+
+    <!-- <joint name="${frame_prefix}rotor_${num}_joint" type="continuous"> -->
+    <joint name="${frame_prefix}rotor_${num}_joint" type="revolute">
+      <parent link="${frame_prefix}base_link"/>
+      <child link="${frame_prefix}rotor_${num}"/>
+      <origin xyz="${x} ${y} 0.023" rpy="0 0 0"/>
+      <axis xyz="0 0 1"/>
+      <limit lower="-1e16" upper="1e16" effort="10" velocity="100"/>     <!-- for continuos joint remove this line-->
+      <dynamics damping="0.0" friction="0.0"/>
+    </joint>
+  </xacro:macro>
+
+  <!-- ====================== INSTANTIATE ROTORS ====================== -->
+  <xacro:rotor num="0" x="0.13"  y="-0.22" color="blue" direction="ccw"/>
+  <xacro:rotor num="1" x="-0.13" y="0.2"   color="red"  direction="ccw"/>
+  <xacro:rotor num="2" x="0.13"  y="0.22"  color="blue" direction="cw"/>
+  <xacro:rotor num="3" x="-0.13" y="-0.2"  color="red"  direction="cw"/>
+
+  <!-- ====================== INCLUDE GAZEBO PLUGINS ====================== -->
+  <xacro:if value="${use_ignition}">
+    <xacro:if value="${use_plugin}">
+      <xacro:include filename="$(find x3_uav_description)/urdf/x3_uav_gazebo.xacro"/>
+      <xacro:x3_gazebo_plugins prefix="${prefix}"/>
+    </xacro:if>
+  </xacro:if>
+
+
+  <xacro:include filename="$(find x3_uav_description)/urdf/sensors.xacro"/>
+
+
+</robot>

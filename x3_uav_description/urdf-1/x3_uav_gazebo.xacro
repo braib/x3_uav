@@ -1,0 +1,138 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://ros.org/wiki/xacro">
+
+  <!-- ====================== GAZEBO MOTOR PLUGIN MACRO ====================== -->
+  <xacro:macro name="multicopter_motor_plugin" params="
+      prefix
+      rotor_num
+      turning_direction
+      time_constant_up:=0.0125
+      time_constant_down:=0.025
+      max_rot_velocity:=800.0
+      motor_constant:=8.54858e-06
+      moment_constant:=0.016
+      rotor_drag_coefficient:=8.06428e-05
+      rolling_moment_coefficient:=1e-06
+      rotor_velocity_slowdown_sim:=10
+      motor_type:='velocity'
+      command_sub_topic:='gazebo/command/motor_speed'
+      motor_speed_pub_topic_prefix:='motor_speed'">
+
+    <xacro:property name="frame_prefix" value="${prefix + '/' if prefix else ''}"/>
+
+
+    <gazebo>
+      <plugin filename="ignition-gazebo-multicopter-motor-model-system"
+              name="gz::sim::systems::MulticopterMotorModel">
+        <robotNamespace>${prefix}</robotNamespace>
+        <jointName>${frame_prefix}rotor_${rotor_num}_joint</jointName>
+        <linkName>${frame_prefix}rotor_${rotor_num}</linkName>
+        <turningDirection>${turning_direction}</turningDirection>
+        <timeConstantUp>${time_constant_up}</timeConstantUp>
+        <timeConstantDown>${time_constant_down}</timeConstantDown>
+        <maxRotVelocity>${max_rot_velocity}</maxRotVelocity>
+        <motorConstant>${motor_constant}</motorConstant>
+        <momentConstant>${moment_constant}</momentConstant>
+        <commandSubTopic>${command_sub_topic}</commandSubTopic>
+        <motorNumber>${rotor_num}</motorNumber>
+        <rotorDragCoefficient>${rotor_drag_coefficient}</rotorDragCoefficient>
+        <rollingMomentCoefficient>${rolling_moment_coefficient}</rollingMomentCoefficient>
+        <motorSpeedPubTopic>${motor_speed_pub_topic_prefix}/${rotor_num}</motorSpeedPubTopic>
+        <rotorVelocitySlowdownSim>${rotor_velocity_slowdown_sim}</rotorVelocitySlowdownSim>
+        <motorType>${motor_type}</motorType>
+      </plugin>
+    </gazebo>
+  </xacro:macro>
+
+  <!-- ====================== VELOCITY CONTROL PLUGIN MACRO (now supports prefix) ====================== -->
+  <xacro:macro name="multicopter_velocity_plugin" params="prefix">
+
+    <xacro:property name="frame_prefix" value="${prefix + '/' if prefix else ''}"/>
+
+
+    <gazebo>
+      <plugin filename="ignition-gazebo-multicopter-control-system"
+              name="gz::sim::systems::MulticopterVelocityControl">
+        <robotNamespace>${prefix}</robotNamespace>
+        <commandSubTopic>cmd_vel</commandSubTopic>
+        <enableSubTopic>enable</enableSubTopic>
+        <comLinkName>${frame_prefix}base_link</comLinkName>
+        <velocityGain>2.7 2.7 2.7</velocityGain>
+        <attitudeGain>2 3 0.15</attitudeGain>
+        <angularRateGain>0.4 0.52 0.18</angularRateGain>
+        <maximumLinearAcceleration>2 2 2</maximumLinearAcceleration>
+        <rotorConfiguration>
+          <rotor>
+            <jointName>${frame_prefix}rotor_0_joint</jointName>
+            <forceConstant>8.54858e-06</forceConstant>
+            <momentConstant>0.016</momentConstant>
+            <direction>1</direction>
+          </rotor>
+          <rotor>
+            <jointName>${frame_prefix}rotor_1_joint</jointName>
+            <forceConstant>8.54858e-06</forceConstant>
+            <momentConstant>0.016</momentConstant>
+            <direction>1</direction>
+          </rotor>
+          <rotor>
+            <jointName>${frame_prefix}rotor_2_joint</jointName>
+            <forceConstant>8.54858e-06</forceConstant>
+            <momentConstant>0.016</momentConstant>
+            <direction>-1</direction>
+          </rotor>
+          <rotor>
+            <jointName>${frame_prefix}rotor_3_joint</jointName>
+            <forceConstant>8.54858e-06</forceConstant>
+            <momentConstant>0.016</momentConstant>
+            <direction>-1</direction>
+          </rotor>
+        </rotorConfiguration>
+      </plugin>
+    </gazebo>
+  </xacro:macro>
+
+
+  <!-- ====================== MAIN X3 GAZEBO PLUGINS MACRO ====================== -->
+  <xacro:macro name="x3_gazebo_plugins" params="prefix">
+
+    <!-- Motor plugins -->
+    <xacro:multicopter_motor_plugin prefix="${prefix}" rotor_num="0" turning_direction="ccw"/>
+    <xacro:multicopter_motor_plugin prefix="${prefix}" rotor_num="1" turning_direction="ccw"/>
+    <xacro:multicopter_motor_plugin prefix="${prefix}" rotor_num="2" turning_direction="cw"/>
+    <xacro:multicopter_motor_plugin prefix="${prefix}" rotor_num="3" turning_direction="cw"/>
+
+    <!-- Velocity controller (now uses the prefix correctly) -->
+    <xacro:multicopter_velocity_plugin prefix="${prefix}"/>
+    
+    <xacro:if value="${use_ignition}">
+      <gazebo>
+        <plugin
+            filename="ignition-gazebo-odometry-publisher-system"
+            name="ignition::gazebo::systems::OdometryPublisher">
+            <odom_frame>${frame_prefix}odom</odom_frame>
+            <robot_base_frame>${frame_prefix}base_footprint</robot_base_frame>
+            <odom_publish_frequency>50</odom_publish_frequency>
+            <odom_topic>${frame_prefix}odom</odom_topic>
+            <odom_covariance_topic>${frame_prefix}odometry_with_covariance</odom_covariance_topic>
+            <namespace>${frame_prefix}</namespace>
+            <tf_topic>/tf</tf_topic>
+            <dimensions>2</dimensions>
+        </plugin>
+      </gazebo>
+
+      <gazebo>
+        <plugin
+            filename="ignition-gazebo-joint-state-publisher-system"
+            name="ignition::gazebo::systems::JointStatePublisher">
+            <namespace>${frame_prefix}</namespace>
+            <topic>${frame_prefix}joint_states</topic>
+            <joint_name_prefix>${frame_prefix}</joint_name_prefix>
+            <update_rate>50</update_rate>
+        </plugin>
+      </gazebo>
+    </xacro:if>
+
+
+  </xacro:macro>
+
+</robot>
