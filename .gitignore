@@ -1,2 +1,18 @@
-.vscode/
+# colcon
+build/
+install/
+log/
+
+# Python
 __pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Editors
+.vscode/
+.idea/
+*.swp
+*~
+
+# System
+.DS_Store

@@ -14,14 +14,14 @@
                izz="0.0977"/>
     </inertial>
 
-    <collision name="base_link_inertia_collision">
+    <collision>
       <origin xyz="0 0 0" rpy="0 0 0"/>
       <geometry>
         <box size="0.47 0.47 0.11"/>
       </geometry>
     </collision>
 
-    <visual name="base_link_inertia_visual">
+    <visual>
       <origin xyz="0 0 0" rpy="0 0 3.14159"/>
       <geometry>
         <mesh filename="package://x3_uav_description/meshes/x3.dae" scale="1 1 1"/>
@@ -39,14 +39,14 @@
                izz="4.26041e-05"/>
     </inertial>
 
-    <collision name="rotor_0_collision">
+    <collision>
       <origin xyz="0 0 0" rpy="0 0 0"/>
       <geometry>
         <cylinder radius="0.1" length="0.005"/>
       </geometry>
     </collision>
 
-    <visual name="rotor_0_visual">
+    <visual>
       <origin xyz="0 0 0" rpy="0 0 0"/>
       <geometry>
         <mesh filename="package://x3_uav_description/meshes/propeller_ccw.dae" scale="0.1 0.1 0.1"/>
@@ -65,14 +65,14 @@
                izz="4.26041e-05"/>
     </inertial>
 
-    <collision name="rotor_1_collision">
+    <collision>
       <origin xyz="0 0 0" rpy="0 0 0"/>
       <geometry>
         <cylinder radius="0.1" length="0.005"/>
       </geometry>
     </collision>
 
-    <visual name="rotor_1_visual">
+    <visual>
       <origin xyz="0 0 0" rpy="0 0 0"/>
       <geometry>
         <mesh filename="package://x3_uav_description/meshes/propeller_ccw.dae" scale="0.1 0.1 0.1"/>
@@ -91,14 +91,14 @@
                izz="4.26041e-05"/>
     </inertial>
 
-    <collision name="rotor_2_collision">
+    <collision>
       <origin xyz="0 0 0" rpy="0 0 0"/>
       <geometry>
         <cylinder radius="0.1" length="0.005"/>
       </geometry>
     </collision>
 
-    <visual name="rotor_2_visual">
+    <visual>
       <origin xyz="0 0 0" rpy="0 0 0"/>
       <geometry>
         <mesh filename="package://x3_uav_description/meshes/propeller_cw.dae" scale="0.1 0.1 0.1"/>
@@ -117,14 +117,14 @@
                izz="4.26041e-05"/>
     </inertial>
 
-    <collision name="rotor_3_collision">
+    <collision>
       <origin xyz="0 0 0" rpy="0 0 0"/>
       <geometry>
         <cylinder radius="0.1" length="0.005"/>
       </geometry>
     </collision>
 
-    <visual name="rotor_3_visual">
+    <visual>
       <origin xyz="0 0 0" rpy="0 0 0"/>
       <geometry>
         <mesh filename="package://x3_uav_description/meshes/propeller_cw.dae" scale="0.1 0.1 0.1"/>
@@ -140,7 +140,7 @@
       <geometry>
         <box size="0.03 0.03 0.01"/>
       </geometry>
-      <!-- <material name="black"/> -->
+      <material name="green"/>
     </visual>
     <inertial>
       <mass value="0.01"/>
@@ -156,6 +156,7 @@
     <geometry>
       <box size="0.02 0.05 0.02"/>
     </geometry>
+    <material name="black"/>
   </visual>
   <inertial>
     <mass value="0.01"/>
@@ -177,6 +178,7 @@
     <geometry>
       <box size="0.02 0.05 0.02"/>
     </geometry>
+    <material name="black"/>
   </visual>
   <inertial>
     <mass value="0.01"/>
@@ -190,5 +192,8 @@
     </geometry>
   </collision>
 </link>
+
+  <link name="${frame_prefix}front_camera_optical_frame"/>
+  <link name="${frame_prefix}bottom_camera_optical_frame"/>
 
 </robot>

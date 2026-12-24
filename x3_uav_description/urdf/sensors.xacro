@@ -1,90 +1,49 @@
 <?xml version="1.0"?>
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:if value="$(arg use_gz)">
 
-<!-- ============================================ -->
-<!-- SENSORS (Only if using Gazebo) -->
-<!-- ============================================ -->
+    <gazebo reference="${frame_prefix}imu_link">
+      <sensor name="${model}_imu" type="imu">
+        <always_on>true</always_on>
+        <update_rate>100</update_rate>
+        <topic>/${model}/imu/data</topic>
+        <gz_frame_id>${frame_prefix}imu_link</gz_frame_id>
+      </sensor>
+    </gazebo>
 
-<xacro:if value="${use_ignition}">
-  
-  <!-- ====================== IMU SENSOR ====================== -->
-  <gazebo reference="${frame_prefix}imu_link">
-    <sensor name="${frame_prefix}imu" type="imu">
-      <always_on>true</always_on>
-      <update_rate>100</update_rate>
-      <visualize>true</visualize>
-      <topic>/${frame_prefix}imu/data</topic>        
-    </sensor>
-  </gazebo>
+    <!-- colour and depth camera: image, depth_image, points, camera_info -->
+    <xacro:macro name="rgbd_camera" params="name">
+      <gazebo reference="${frame_prefix}${name}_link">
+        <sensor name="${model}_${name}" type="rgbd_camera">
+          <always_on>true</always_on>
+          <update_rate>30</update_rate>
+          <topic>/${model}/${name}</topic>
+          <gz_frame_id>${frame_prefix}${name}_optical_frame</gz_frame_id>
+          <camera name="${name}">
+            <horizontal_fov>1.5708</horizontal_fov>
+            <image>
+              <width>640</width>
+              <height>480</height>
+              <format>R8G8B8</format>
+            </image>
+            <clip>
+              <near>0.1</near>
+              <far>10.0</far>
+            </clip>
+            <noise>
+              <type>gaussian</type>
+              <mean>0.0</mean>
+              <stddev>0.007</stddev>
+            </noise>
+          </camera>
+        </sensor>
+      </gazebo>
+    </xacro:macro>
 
-  <!-- ====================== FRONT RGB-D CAMERA ====================== -->
-  <gazebo reference="${frame_prefix}front_camera_link">
-    <sensor name="${frame_prefix}front_camera_link" type="rgbd_camera">
-      <always_on>true</always_on>
-      <update_rate>30</update_rate>
-      <visualize>true</visualize>
-      <topic>/${frame_prefix}front_camera</topic>
-      <gz_frame_id>${frame_prefix}front_camera_link</gz_frame_id>
-      <camera name="${frame_prefix}front_camera">
-        <horizontal_fov>1.5708</horizontal_fov>  <!-- 90 degrees -->
-        <image>
-          <width>640</width>
-          <height>480</height>
-          <format>R8G8B8</format>
-        </image>
-        <clip>
-          <near>0.1</near>
-          <far>10.0</far>
-        </clip>
-        <noise>
-          <type>gaussian</type>
-          <mean>0.0</mean>
-          <stddev>0.007</stddev>
-        </noise>
-        <depth_camera>
-          <clip>
-            <near>0.1</near>
-            <far>10.0</far>
-          </clip>
-        </depth_camera>
-      </camera>
-    </sensor>
-  </gazebo>
+    <xacro:if value="$(arg use_camera)">
+      <xacro:rgbd_camera name="front_camera"/>
+      <xacro:rgbd_camera name="bottom_camera"/>
+    </xacro:if>
 
-  <!-- ====================== BOTTOM RGB-D CAMERA ====================== -->
-  <gazebo reference="${frame_prefix}bottom_camera_link">
-    <sensor name="${frame_prefix}bottom_rgbd_camera" type="rgbd_camera">
-      <always_on>true</always_on>
-      <update_rate>30</update_rate>
-      <visualize>true</visualize>
-      <topic>/${frame_prefix}bottom_camera</topic>
-      <gz_frame_id>${frame_prefix}bottom_camera_link</gz_frame_id>
-      <camera name="${frame_prefix}bottom_camera">
-        <horizontal_fov>1.5708</horizontal_fov>  <!-- 90 degrees -->
-        <image>
-          <width>640</width>
-          <height>480</height>
-          <format>R8G8B8</format>
-        </image>
-        <clip>
-          <near>0.1</near>
-          <far>10.0</far>
-        </clip>
-        <noise>
-          <type>gaussian</type>
-          <mean>0.0</mean>
-          <stddev>0.007</stddev>
-        </noise>
-        <depth_camera>
-          <clip>
-            <near>0.1</near>
-            <far>10.0</far>
-          </clip>
-        </depth_camera>
-      </camera>
-    </sensor>
-  </gazebo>
-
-</xacro:if>
-
+  </xacro:if>
 </robot>

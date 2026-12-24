@@ -1,79 +1,67 @@
+"""Show the X3 drone model in RViz, with sliders for the joints.
+
+    ros2 launch x3_uav_description display.launch.py
+    ros2 launch x3_uav_description display.launch.py gui:=false     # no slider window
+"""
+
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument
-from launch.substitutions import LaunchConfiguration, Command
 from launch.conditions import IfCondition, UnlessCondition
+from launch.substitutions import Command, LaunchConfiguration, PathJoinSubstitution
 from launch_ros.actions import Node
 from launch_ros.parameter_descriptions import ParameterValue
-from ament_index_python.packages import get_package_share_directory
-from launch.substitutions import PathJoinSubstitution
-import os
+from launch_ros.substitutions import FindPackageShare
+
 
 def generate_launch_description():
-    descri_pkg_share = get_package_share_directory('x3_uav_description')
-
-    use_jsp_gui = LaunchConfiguration('use_jsp_gui')
-    use_jsp_gui_arg = DeclareLaunchArgument('use_jsp_gui', default_value='false')
-
-    use_sim_time = LaunchConfiguration('use_sim_time')
-    use_sim_time_arg = DeclareLaunchArgument('use_sim_time', default_value='false')
-
+    true_false = ['true', 'false']
+    gui = LaunchConfiguration('gui')
     use_rviz = LaunchConfiguration('use_rviz')
-    use_rviz_arg = DeclareLaunchArgument('use_rviz', default_value='true')
+    use_sim_time = LaunchConfiguration('use_sim_time')
+    use_gz = LaunchConfiguration('use_gz')
 
-    xacro_file = os.path.join(descri_pkg_share, 'urdf', 'x3_uav.urdf.xacro')
+    arguments = [
+        DeclareLaunchArgument('gui', default_value='true', choices=true_false,
+                              description='joint slider window'),
+        DeclareLaunchArgument('use_rviz', default_value='true', choices=true_false,
+                              description='RViz'),
+        DeclareLaunchArgument('use_sim_time', default_value='false', choices=true_false,
+                              description='use the /clock topic'),
+        # these only change the URDF text, no controller or simulator is started
+        DeclareLaunchArgument('use_gz', default_value='false', choices=true_false,
+                              description='Gazebo tags in the URDF'),
+    ]
 
-    # FIX: pass command tokens separately (no trailing space)
-    robot_description_content = Command(['xacro ', xacro_file])
-    robot_description = ParameterValue(robot_description_content, value_type=str)
+    description_pkg = FindPackageShare('x3_uav_description')
+    robot_description = ParameterValue(Command([
+        'xacro ', PathJoinSubstitution([description_pkg, 'urdf', 'x3_uav.urdf.xacro']),
+        ' use_gz:=', use_gz,
+    ]), value_type=str)
 
-    rsp_node = Node(
-        package='robot_state_publisher',
-        executable='robot_state_publisher',
-        name='robot_state_publisher',
-        parameters=[{
-            'robot_description': robot_description,
-            'use_sim_time': use_sim_time
-        }],
-        output='screen',
-    )
+    robot_state_publisher = Node(
+        package='robot_state_publisher', executable='robot_state_publisher', output='screen',
+        parameters=[{'robot_description': robot_description,
+                     'use_sim_time': use_sim_time}])
 
-    # JSP nodes: no need to pass robot_description as a parameter
-    jsp_node = Node(
-        package='joint_state_publisher',
-        executable='joint_state_publisher',
-        name='joint_state_publisher',
+    joint_state_publisher = Node(
+        package='joint_state_publisher', executable='joint_state_publisher',
         parameters=[{'use_sim_time': use_sim_time}],
-        output='screen',
-        condition=UnlessCondition(use_jsp_gui),
-    )
+        condition=UnlessCondition(gui))
 
-    jsp_gui_node = Node(
-        package='joint_state_publisher_gui',
-        executable='joint_state_publisher_gui',
-        name='joint_state_publisher_gui',
+    joint_state_publisher_gui = Node(
+        package='joint_state_publisher_gui', executable='joint_state_publisher_gui',
         parameters=[{'use_sim_time': use_sim_time}],
-        output='screen',
-        condition=IfCondition(use_jsp_gui),
-    )
+        condition=IfCondition(gui))
 
-    rviz_config = PathJoinSubstitution([descri_pkg_share, 'rviz', 'display.rviz'])
-
-    rviz_node = Node(
-        package='rviz2',
-        executable='rviz2',
-        name='rviz2',
-        output='log',
-        arguments=['-d', rviz_config],
+    rviz = Node(
+        package='rviz2', executable='rviz2', name='rviz2',
+        arguments=['-d', PathJoinSubstitution([description_pkg, 'rviz', 'display.rviz'])],
         parameters=[{'use_sim_time': use_sim_time}],
-        condition=IfCondition(use_rviz)
-    )
+        condition=IfCondition(use_rviz))
 
-    return LaunchDescription([
-        use_jsp_gui_arg,
-        use_sim_time_arg,
-        use_rviz_arg,
-        rsp_node,
-        jsp_node,
-        jsp_gui_node,
-        rviz_node
+    return LaunchDescription(arguments + [
+        robot_state_publisher,
+        joint_state_publisher,
+        joint_state_publisher_gui,
+        rviz,
     ])

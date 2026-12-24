@@ -1,24 +1,26 @@
 <?xml version="1.0"?>
-<robot xmlns:xacro="http://ros.org/wiki/xacro">
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <!-- Namespace of the Gazebo topics and prefix of all links and joints. Empty: single drone -->
+  <xacro:arg name="robot_name" default=""/>
+  <!-- Gazebo Sim plugins and sensors -->
+  <xacro:arg name="use_gz" default="false"/>
+  <xacro:arg name="use_camera" default="true"/>
 
-  <!-- ====================== ARGUMENTS ====================== -->
-  <xacro:arg name="prefix" default=""/>
-  <xacro:arg name="use_ignition" default="true"/>
-  <xacro:arg name="use_plugin" default="true"/>
+  <xacro:property name="robot_name" value="$(arg robot_name)"/>
+  <xacro:property name="frame_prefix" value="${robot_name + '/' if robot_name else ''}"/>
+  <!-- first part of all Gazebo topics -->
+  <xacro:property name="model" value="${robot_name if robot_name else 'x3_uav'}"/>
 
-  <xacro:property name="prefix" value="$(arg prefix)"/>
-  <xacro:property name="use_ignition" value="$(arg use_ignition)"/>
-  <xacro:property name="use_plugin" value="$(arg use_plugin)"/>
-
-  <xacro:property name="frame_prefix" value="${prefix + '/' if prefix else ''}"/>
-  <xacro:property name="ns_prefix" value="${prefix if prefix else 'x3'}"/>
-
-  <!-- ====================== MATERIALS ====================== -->
   <material name="blue">
     <color rgba="0 0 1 1"/>
+  </material>
+  <material name="black">
+    <color rgba="0.05 0.05 0.05 1"/>
+  </material>
+  <material name="green">
+    <color rgba="0.10 0.55 0.25 1"/>
   </material>
   <material name="red">
     <color rgba="1 0 0 1"/>
   </material>
-
 </robot>
